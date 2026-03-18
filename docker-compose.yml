@@ -1,0 +1,62 @@
+name: programma-backend
+
+services:
+  # ─────────────────────────
+  # POSTGRES
+  # ─────────────────────────
+  postgres:
+    image: postgres:15
+    container_name: programma-postgres
+    restart: always
+    environment:
+      POSTGRES_USER: admin
+      POSTGRES_PASSWORD: programmapass
+      POSTGRES_DB: programma_db
+    ports:
+      - "5433:5432" # changed to avoid conflict with judge0
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    networks:
+      - programma-network
+
+  # ─────────────────────────
+  # PGADMIN
+  # ─────────────────────────
+  pgadmin:
+    image: dpage/pgadmin4
+    container_name: programma-pgadmin
+    restart: always
+    environment:
+      PGADMIN_DEFAULT_EMAIL: admin@admin.com
+      PGADMIN_DEFAULT_PASSWORD: admin
+    ports:
+      - "8081:80"
+    depends_on:
+      - postgres
+    networks:
+      - programma-network
+
+  # ─────────────────────────
+  # REDIS
+  # ─────────────────────────
+  redis:
+    image: redis/redis-stack:6.2.6-v19
+    container_name: programma-redis
+    restart: always
+    environment:
+      REDIS_ARGS: "--requirepass programmapass"
+    ports:
+      - "6380:6379" # changed to avoid judge0 conflict
+      - "8001:8001"
+    volumes:
+      - redis_data:/data
+    networks:
+      - programma-network
+
+volumes:
+  postgres_data:
+  redis_data:
+
+networks:
+  programma-network:
+    driver: bridge
